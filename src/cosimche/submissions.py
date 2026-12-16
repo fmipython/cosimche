@@ -1,0 +1,70 @@
+"""Load submissions: discover them and strip boilerplate."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Collection
+from dataclasses import dataclass
+from pathlib import Path
+
+from cosimche.discovery import discover_submissions
+from cosimche.preprocess import focus_source, strip_boilerplate
+
+
+@dataclass
+class Submission:
+    student_id: str
+    files: list[str]
+    source: str  # stripped source used for comparison
+    focus_source: str | None = None  # only the --focus definitions
+    parse_error: str | None = None  # set if the file could not be parsed (compared as raw text)
+
+
+def load_submissions(
+    root: Path,
+    id_pattern: re.Pattern[str],
+    exclude: re.Pattern[str],
+    ignore_classes: Collection[str] = frozenset(),
+    focus_names: Collection[str] = frozenset(),
+) -> tuple[list[Submission], list[str]]:
+    """Discover submission folders under `root`, then load them like load_submissions_from_dict."""
+    return load_submissions_from_dict(
+        dict(discover_submissions(root, id_pattern, exclude)), ignore_classes, focus_names
+    )
+
+
+def load_submissions_from_dict(
+    paths: dict[str, list[str | Path]],
+    ignore_classes: Collection[str] = frozenset(),
+    focus_names: Collection[str] = frozenset(),
+) -> tuple[list[Submission], list[str]]:
+    """Load {student_id: [file paths]}. Returns (submissions, ids of students with no files)."""
+    submissions: list[Submission] = []
+    empty: list[str] = []
+
+    for student, files in paths.items():
+        if not files:
+            empty.append(student)
+            continue
+
+        stripped_parts, focus_parts, errors = [], [], []
+        for file in files:
+            src = Path(file).read_text(encoding="utf-8", errors="replace")
+            stripped, tree, error = strip_boilerplate(src, ignore_classes)
+            stripped_parts.append(stripped)
+            if error:
+                errors.append(f"{file}: {error}")
+            focus = focus_source(tree, focus_names)
+            if focus:
+                focus_parts.append(focus)
+
+        submissions.append(
+            Submission(
+                student_id=student,
+                files=[str(file) for file in files],
+                source="\n".join(stripped_parts),
+                focus_source="\n".join(focus_parts) or None,
+                parse_error="; ".join(errors) or None,
+            )
+        )
+    return submissions, empty
