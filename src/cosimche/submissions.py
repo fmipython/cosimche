@@ -43,19 +43,27 @@ def load_submissions_from_dict(
     empty: list[str] = []
 
     for student, files in paths.items():
-        if not files:
+        if files == []:
             empty.append(student)
             continue
 
         stripped_parts, focus_parts, errors = [], [], []
+
         for file in files:
             src = Path(file).read_text(encoding="utf-8", errors="replace")
-            stripped, tree, error = strip_boilerplate(src, ignore_classes)
+
+            try:
+                stripped, tree = strip_boilerplate(src, ignore_classes)
+            except SyntaxError as error:
+                # Newer syntax than the running interpreter, or a genuinely broken file.
+                stripped_parts.append(src)
+                errors.append(f"{file}: {error.msg} (line {error.lineno})")
+                continue
+
             stripped_parts.append(stripped)
-            if error:
-                errors.append(f"{file}: {error}")
+
             focus = focus_source(tree, focus_names)
-            if focus:
+            if focus is not None:
                 focus_parts.append(focus)
 
         submissions.append(
@@ -63,8 +71,8 @@ def load_submissions_from_dict(
                 student_id=student,
                 files=[str(file) for file in files],
                 source="\n".join(stripped_parts),
-                focus_source="\n".join(focus_parts) or None,
-                parse_error="; ".join(errors) or None,
+                focus_source="\n".join(focus_parts) if focus_parts != [] else None,
+                parse_error="; ".join(errors) if errors != [] else None,
             )
         )
     return submissions, empty

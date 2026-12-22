@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Need at least two submissions with Python files.", file=sys.stderr)
         return 1
 
-    pairs = compare_all(submissions, use_focus=bool(args.focus), kgram=args.kgram, max_share=args.max_share)
+    pairs = compare_all(submissions, use_focus=args.focus != [], kgram=args.kgram, max_share=args.max_share)
     report = build_report(submissions, empty, pairs, args.top, args.min_score)
 
     if args.format == "json":

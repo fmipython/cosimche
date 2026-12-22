@@ -41,9 +41,11 @@ def tokens(source: str, rename: bool) -> list[str]:
         for tok in tokenize.generate_tokens(io.StringIO(source).readline):
             if tok.type in TOKEN_SKIP:
                 continue
+
             text = tok.string
             if tok.type == tokenize.STRING and text.lstrip("rbfuRBFU")[:3] in ('"""', "'''"):
                 continue  # docstrings
+
             if rename and tok.type == tokenize.NAME and not keyword.iskeyword(text):
                 text = "ID"
             out.append(text)
@@ -53,7 +55,7 @@ def tokens(source: str, rename: bool) -> list[str]:
 
 
 def similarity(a: list[str], b: list[str]) -> float:
-    if not a or not b:
+    if a == [] or b == []:
         return 0.0
     return SequenceMatcher(None, a, b, autojunk=False).ratio()
 
@@ -63,16 +65,19 @@ def compare_all(submissions: list[Submission], use_focus: bool, kgram: int = 15,
     ren = {s.student_id: tokens(s.source, rename=True) for s in submissions}
     rare = rare_kgrams(ren, kgram, max_share)
     if use_focus:
-        f_raw = {s.student_id: tokens(s.focus_source or "", rename=False) for s in submissions}
-        f_ren = {s.student_id: tokens(s.focus_source or "", rename=True) for s in submissions}
+        focus = {s.student_id: s.focus_source if s.focus_source is not None else "" for s in submissions}
+        f_raw = {student: tokens(source, rename=False) for student, source in focus.items()}
+        f_ren = {student: tokens(source, rename=True) for student, source in focus.items()}
 
     pairs = []
     for x, y in itertools.combinations(submissions, 2):
         a, b = x.student_id, y.student_id
         score = PairScore(a, b, round(similarity(raw[a], raw[b]), 3), round(similarity(ren[a], ren[b]), 3))
-        if use_focus and f_raw[a] and f_raw[b]:
+
+        if use_focus and f_raw[a] != [] and f_raw[b] != []:
             score.focus_raw = round(similarity(f_raw[a], f_raw[b]), 3)
             score.focus_renamed = round(similarity(f_ren[a], f_ren[b]), 3)
+
         # raw and renamed streams align token for token, so positions found on `ren` index `raw`.
         score.rare, score.rare_snippet = shared_rare(rare[a], rare[b], raw[a], kgram)
         pairs.append(score)

@@ -6,13 +6,9 @@ import ast
 from collections.abc import Collection
 
 
-def strip_boilerplate(source: str, ignore_classes: Collection[str]) -> tuple[str, ast.Module | None, str | None]:
-    """Drop imports, __main__ blocks and ignored classes. Returns (source, tree, parse_error)."""
-    try:
-        tree = ast.parse(source)
-    except SyntaxError as error:
-        # Newer syntax than the running interpreter, or a genuinely broken file.
-        return source, None, f"{error.msg} (line {error.lineno})"
+def strip_boilerplate(source: str, ignore_classes: Collection[str]) -> tuple[str, ast.Module]:
+    """Drop imports, __main__ blocks and ignored classes. Returns (source, tree); raises SyntaxError."""
+    tree = ast.parse(source)
 
     kept = []
     for node in tree.body:
@@ -27,11 +23,10 @@ def strip_boilerplate(source: str, ignore_classes: Collection[str]) -> tuple[str
         kept.append(node)
     tree.body = kept
     # ast.unparse normalises formatting (quotes, spacing, line breaks) and drops comments.
-    return ast.unparse(tree), tree, None
+    return ast.unparse(tree), tree
 
 
-def focus_source(tree: ast.Module | None, names: Collection[str]) -> str | None:
-    if tree is None or not names:
-        return None
+def focus_source(tree: ast.Module, names: Collection[str]) -> str | None:
+    """Unparse the top-level classes/functions in `names`. Returns None if there are none."""
     nodes = [n for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef)) and n.name in names]
-    return ast.unparse(nodes) if nodes else None
+    return ast.unparse(nodes) if nodes != [] else None

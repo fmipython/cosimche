@@ -20,12 +20,12 @@ def normalise(text: str) -> str:
 def student_id_from(name: str, id_pattern: re.Pattern[str]) -> str:
     name = normalise(name)
     match = id_pattern.search(name)
-    return match.group(1).strip() if match else name
+    return match.group(1).strip() if match is not None else name
 
 
 def _wanted(path: str, exclude: re.Pattern[str]) -> bool:
     parts = Path(path).parts
-    return path.endswith(".py") and not any(p in SKIP_PARTS for p in parts) and not exclude.match(Path(path).name)
+    return path.endswith(".py") and not any(p in SKIP_PARTS for p in parts) and exclude.match(Path(path).name) is None
 
 
 def submission_files(entry: Path, exclude: re.Pattern[str]) -> list[Path]:

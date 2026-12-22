@@ -10,7 +10,7 @@ from cosimche.submissions import Submission
 
 
 def distribution(values: list[float]) -> dict[str, float]:
-    if not values:
+    if values == []:
         return {}
     ordered = sorted(values)
     p90 = ordered[min(len(ordered) - 1, int(0.9 * len(ordered)))]
@@ -29,9 +29,11 @@ def build_report(
     top_pairs = {}
     for metric in metrics:
         values = [getattr(p, metric) for p in pairs if getattr(p, metric) is not None]
-        if not values:
+        if values == []:
             continue
+
         stats[metric] = distribution(values)
+
         ranked = sorted(
             (p for p in pairs if getattr(p, metric) is not None), key=lambda p: getattr(p, metric), reverse=True
         )
@@ -42,7 +44,7 @@ def build_report(
         "submissions": len(submissions),
         "pairs": len(pairs),
         "no_python_files": empty,
-        "parse_errors": {s.student_id: s.parse_error for s in submissions if s.parse_error},
+        "parse_errors": {s.student_id: s.parse_error for s in submissions if s.parse_error is not None},
         "stats": stats,
         "top_pairs": top_pairs,
     }
@@ -50,9 +52,9 @@ def build_report(
 
 def print_text(report: dict) -> None:
     print(f"Submissions: {report['submissions']}  Pairs: {report['pairs']}")
-    if report["no_python_files"]:
+    if report["no_python_files"] != []:
         print(f"No Python files found: {', '.join(report['no_python_files'])}")
-    if report["parse_errors"]:
+    if report["parse_errors"] != {}:
         print("Could not parse (compared as raw text):")
         for student, error in report["parse_errors"].items():
             print(f"  {student}: {error}")
@@ -64,9 +66,11 @@ def print_text(report: dict) -> None:
                 print(f"  {p['rare']:4d}  {p['a']}  <>  {p['b']}   renamed {p['renamed']:.2f}")
                 print(f"        {p['rare_snippet'][:100]}")
                 continue
+
             extra = ""
             if p["focus_raw"] is not None and not metric.startswith("focus"):
                 extra = f"   focus {p['focus_raw']:.2f}/{p['focus_renamed']:.2f}"
-            if p["rare"]:
+            if p["rare"] != 0:
                 extra += f"   rare {p['rare']}"
+
             print(f"  {p[metric]:.2f}  {p['a']}  <>  {p['b']}{extra}")

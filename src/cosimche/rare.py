@@ -30,11 +30,12 @@ def rare_kgrams(streams: dict[str, list[str]], k: int, max_share: int) -> dict[s
         common = {
             i for g, pos in positions.items() if share[g] > max_share for start in pos for i in range(start, start + k)
         }
+
         rare[student] = {}
         for g, pos in positions.items():
             if 2 <= share[g] <= max_share:
                 clean = [start for start in pos if common.isdisjoint(range(start, start + k))]
-                if clean:
+                if clean != []:
                     rare[student][g] = clean
     return rare
 
@@ -45,7 +46,7 @@ def shared_rare(a: Grams, b: Grams, a_tokens: list[str], k: int) -> tuple[int, s
     for gram in a.keys() & b.keys():
         for start in a[gram]:
             covered.update(range(start, start + k))
-    if not covered:
+    if covered == set():
         return 0, None
 
     ordered = sorted(covered)
