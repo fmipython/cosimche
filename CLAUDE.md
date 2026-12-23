@@ -25,8 +25,30 @@ return match.group(1) if match else name
 ## Narrow types; keep `None` at the edges
 
 - Don't widen a parameter to `T | None` just so the function can early-return on `None`. Callers check for `None` and only pass a real `T`.
-- Don't report failures through `(result, error)` tuples or `None` results. Let the exception propagate (and say so in the docstring, e.g. "raises SyntaxError"), and handle it in the `except` block of the caller that knows what the fallback is.
+- Don't report failures through `(result, error)` tuples or `None` results. Let the exception propagate (and say so under `Raises:` in the docstring), and handle it in the `except` block of the caller that knows what the fallback is.
 - Don't add guard clauses the main logic already handles (e.g. an empty-input check before a comprehension that already yields `[]`).
+
+## Docstrings
+
+Every function in `src/` has a docstring: one or two sentences on what it does at a high level, then its input and output.
+
+- Describe every parameter under `Args:` and the result under `Returns:` (`Yields:` for generators). Leave out a section that would be empty.
+- List exceptions the caller is expected to handle under `Raises:`.
+- Don't repeat the types from the signature; say what the values mean, including special cases such as `None` or an empty result.
+- Test functions don't need one; their names describe them.
+
+```python
+def similarity(a: list[str], b: list[str]) -> float:
+    """Measure how similar two token streams are with difflib.SequenceMatcher.
+
+    Args:
+        a: Tokens of the first submission.
+        b: Tokens of the second submission.
+
+    Returns:
+        A ratio from 0.0 (nothing in common) to 1.0 (identical); 0.0 if either stream is empty.
+    """
+```
 
 ## Layout
 

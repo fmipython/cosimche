@@ -59,6 +59,15 @@ from cosimche.submissions import load_submissions
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the command line tool: load the submissions, compare every pair and print the report.
+
+    Args:
+        argv: Command line arguments without the program name; None means use sys.argv.
+
+    Returns:
+        The exit code: 0 on success, 1 if there are fewer than two submissions to compare.
+        Invalid arguments exit through argparse (SystemExit).
+    """
     parser = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[1], formatter_class=argparse.RawDescriptionHelpFormatter
     )

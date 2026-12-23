@@ -27,7 +27,18 @@ def load_submissions(
     ignore_classes: Collection[str] = frozenset(),
     focus_names: Collection[str] = frozenset(),
 ) -> tuple[list[Submission], list[str]]:
-    """Discover submission folders under `root`, then load them like load_submissions_from_dict."""
+    """Discover submission folders under `root`, then load them like load_submissions_from_dict.
+
+    Args:
+        root: Folder containing one subfolder per submission.
+        id_pattern: Regex whose first group captures the student ID from the folder name.
+        exclude: Regex for file names to skip.
+        ignore_classes: Names of top-level classes to drop before comparing.
+        focus_names: Names of top-level classes/functions to also extract on their own.
+
+    Returns:
+        (submissions, IDs of students with no files).
+    """
     return load_submissions_from_dict(
         dict(discover_submissions(root, id_pattern, exclude)), ignore_classes, focus_names
     )
@@ -38,7 +49,17 @@ def load_submissions_from_dict(
     ignore_classes: Collection[str] = frozenset(),
     focus_names: Collection[str] = frozenset(),
 ) -> tuple[list[Submission], list[str]]:
-    """Load {student_id: [file paths]}. Returns (submissions, ids of students with no files)."""
+    """Read each student's files, strip the boilerplate and join them into one submission.
+    Files that cannot be parsed are kept as raw text and noted in `parse_error`.
+
+    Args:
+        paths: Student ID -> paths of their solution files.
+        ignore_classes: Names of top-level classes to drop before comparing.
+        focus_names: Names of top-level classes/functions to also extract on their own.
+
+    Returns:
+        (submissions, IDs of students with no files).
+    """
     submissions: list[Submission] = []
     empty: list[str] = []
 

@@ -10,6 +10,14 @@ from cosimche.submissions import Submission
 
 
 def distribution(values: list[float]) -> dict[str, float]:
+    """Summarise a list of scores across the cohort.
+
+    Args:
+        values: The scores of all pairs for one metric.
+
+    Returns:
+        The "median", "p90" and "max", rounded to 3 decimals; an empty dict if there are no values.
+    """
     if values == []:
         return {}
     ordered = sorted(values)
@@ -24,6 +32,19 @@ def distribution(values: list[float]) -> dict[str, float]:
 def build_report(
     submissions: list[Submission], empty: list[str], pairs: list[PairScore], top: int, min_score: float
 ) -> dict:
+    """Collect the cohort statistics and the top pairs per metric into a JSON-serialisable report.
+
+    Args:
+        submissions: The compared submissions.
+        empty: IDs of students with no Python files.
+        pairs: The scores of all pairs.
+        top: Maximum number of pairs to list per metric.
+        min_score: Hide pairs below this score; not applied to "rare", which is a token count.
+
+    Returns:
+        A dict with the submission and pair counts, students without files, parse errors, and the
+        "stats" and "top_pairs" per metric. Metrics with no values are left out.
+    """
     metrics = ["raw", "renamed", "focus_raw", "focus_renamed", "rare"]
     stats = {}
     top_pairs = {}
@@ -51,6 +72,11 @@ def build_report(
 
 
 def print_text(report: dict) -> None:
+    """Print a report to stdout in human-readable form.
+
+    Args:
+        report: The report, as returned by build_report.
+    """
     print(f"Submissions: {report['submissions']}  Pairs: {report['pairs']}")
     if report["no_python_files"] != []:
         print(f"No Python files found: {', '.join(report['no_python_files'])}")

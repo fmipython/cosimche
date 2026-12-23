@@ -14,7 +14,17 @@ Grams = dict[tuple[str, ...], list[int]]  # k-gram -> start positions in the tok
 
 
 def rare_kgrams(streams: dict[str, list[str]], k: int, max_share: int) -> dict[str, Grams]:
-    """Per student, the k-grams that appear in 2..max_share submissions."""
+    """Find, per student, the k-grams that appear in 2..max_share submissions.
+    Occurrences that overlap more widely shared code are dropped.
+
+    Args:
+        streams: Student ID -> renamed tokens of their submission.
+        k: Tokens per k-gram.
+        max_share: A k-gram is rare if at most this many submissions contain it.
+
+    Returns:
+        Student ID -> their rare k-grams with the start positions of each.
+    """
     grams: dict[str, Grams] = {}
     for student, toks in streams.items():
         positions: Grams = defaultdict(list)
@@ -41,7 +51,18 @@ def rare_kgrams(streams: dict[str, list[str]], k: int, max_share: int) -> dict[s
 
 
 def shared_rare(a: Grams, b: Grams, a_tokens: list[str], k: int) -> tuple[int, str | None]:
-    """Tokens of `a` covered by rare k-grams that `b` also has, and the longest such run as text."""
+    """Measure how much rare code two submissions share, and pick out the longest stretch of it.
+
+    Args:
+        a: Rare k-grams of the first submission.
+        b: Rare k-grams of the second submission.
+        a_tokens: Tokens of the first submission, used for the text of the longest stretch.
+        k: Tokens per k-gram; must match the value used to build `a` and `b`.
+
+    Returns:
+        (number of tokens of `a` covered by shared rare k-grams, longest such stretch as text),
+        or (0, None) if they share none.
+    """
     covered: set[int] = set()
     for gram in a.keys() & b.keys():
         for start in a[gram]:
