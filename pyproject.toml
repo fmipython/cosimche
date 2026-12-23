@@ -1,12 +1,12 @@
 [project]
 name = "cosimche"
-version = "1.0.0"
+version = "1.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
     { name = "Lyuboslav Karev", email = "lyubo.karev@gmail.com" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]

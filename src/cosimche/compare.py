@@ -97,7 +97,7 @@ def tokens(source: str, rename: bool) -> list[str]:
             if rename and tok.type == tokenize.NAME and not keyword.iskeyword(text):
                 text = "ID"
             out.append(text)
-    except tokenize.TokenError, IndentationError, SyntaxError:
+    except (tokenize.TokenError, IndentationError, SyntaxError):
         pass  # keep whatever was tokenised so far
     return out
 

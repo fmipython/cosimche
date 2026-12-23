@@ -6,7 +6,7 @@ cosimche compares every pair of student submissions and points out the pairs wor
 code that is the same after renaming identifiers, and stretches of unusual code that only a few students share.
 It uses only the standard library.
 
-Requires Python 3.14+.
+Requires Python 3.12+.
 
 ## How it works
 
