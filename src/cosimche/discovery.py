@@ -13,7 +13,7 @@ DEFAULT_ID_PATTERN = r"^([^_]+)_\d"  # Moodle: "<Name Surname>_<id>_assignsubmis
 
 
 def normalise(text: str) -> str:
-    """NFC-normalise, so decomposed (macOS) names match \\w and compare equal.
+    r"""NFC-normalise, so decomposed (macOS) names match \w and compare equal.
 
     Args:
         text: The text to normalise, e.g. a folder name.

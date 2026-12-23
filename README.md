@@ -194,11 +194,14 @@ focused definitions. `rare` is a token count; `rare_snippet` is `None` when it i
 ## Development
 
 ```sh
-uv run pytest          # tests
-uvx ruff check         # lint
-uvx ruff format        # format (line length 120)
+just test              # tests
+just lint              # lint, format and type check, fixing what can be fixed
+just lint-check        # the same checks without changing files, as run in CI
 uv run cosimche ROOT   # run the CLI from the checkout
 ```
+
+The recipes need [just](https://github.com/casey/just). Every pull request must change the version
+(e.g. `uv version --bump patch`); merging to `main` tags it as `v<version>`.
 
 ## License
 

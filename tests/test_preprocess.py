@@ -38,6 +38,7 @@ def test_strip_boilerplate_raises_on_syntax_error():
 def test_focus_source_selects_named_definitions():
     _, tree = strip_boilerplate(SOURCE, set())
     focus = focus_source(tree, {"Agent"})
+    assert focus is not None
     assert "class Agent" in focus and "helper" not in focus
 
 

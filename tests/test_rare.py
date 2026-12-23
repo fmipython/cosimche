@@ -1,5 +1,5 @@
 from cosimche import Submission, compare_all
-from cosimche.rare import rare_kgrams, shared_rare
+from cosimche.rare import Grams, rare_kgrams, shared_rare
 
 SPEC = """
 def load(path):
@@ -35,6 +35,7 @@ def test_rare_shared_code_pairs_the_copiers_only():
 
     copied = pairs["Ana", "Bob"]
     assert copied.rare > 30, copied
+    assert copied.rare_snippet is not None
     assert "safe_get" in copied.rare_snippet and "open" not in copied.rare_snippet, copied.rare_snippet
     assert all(p.rare == 0 and p.rare_snippet is None for key, p in pairs.items() if key != ("Ana", "Bob"))
 
@@ -56,7 +57,7 @@ def test_rare_kgrams_counts_submissions_not_repeats():
 
 def test_shared_rare_counts_covered_tokens_and_picks_longest_run():
     a_tokens = list("abcdefghij")
-    a = {("a", "b"): [0], ("b", "c"): [1], ("g", "h"): [6], ("x", "y"): [8]}
-    b = {("a", "b"): [5], ("b", "c"): [6], ("g", "h"): [0]}
+    a: Grams = {("a", "b"): [0], ("b", "c"): [1], ("g", "h"): [6], ("x", "y"): [8]}
+    b: Grams = {("a", "b"): [5], ("b", "c"): [6], ("g", "h"): [0]}
     assert shared_rare(a, b, a_tokens, k=2) == (5, "a b c")  # covers 0-2 and 6-7; ("x","y") not in b
     assert shared_rare(a, {}, a_tokens, k=2) == (0, None)

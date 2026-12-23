@@ -8,6 +8,7 @@ from collections.abc import Collection
 
 def strip_boilerplate(source: str, ignore_classes: Collection[str]) -> tuple[str, ast.Module]:
     """Drop the code every student shares: imports, __main__ blocks and ignored classes.
+
     Top-level strings, comments and formatting differences are removed as well.
 
     Args:
@@ -48,5 +49,5 @@ def focus_source(tree: ast.Module, names: Collection[str]) -> str | None:
     Returns:
         The source of the matching definitions, or None if there are none.
     """
-    nodes = [n for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef)) and n.name in names]
-    return ast.unparse(nodes) if nodes != [] else None
+    nodes: list[ast.stmt] = [n for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef)) and n.name in names]
+    return ast.unparse(ast.Module(body=nodes, type_ignores=[])) if nodes != [] else None

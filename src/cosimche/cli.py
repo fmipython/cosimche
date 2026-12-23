@@ -1,6 +1,4 @@
-#!/usr/bin/env python3
-"""
-Cross-submission similarity check for Python homework submissions.
+"""Cross-submission similarity check for Python homework submissions.
 
 Standalone, standard library only. Meant as a starting point for a pygrader check.
 

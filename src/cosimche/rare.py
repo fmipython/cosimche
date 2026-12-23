@@ -15,6 +15,7 @@ Grams = dict[tuple[str, ...], list[int]]  # k-gram -> start positions in the tok
 
 def rare_kgrams(streams: dict[str, list[str]], k: int, max_share: int) -> dict[str, Grams]:
     """Find, per student, the k-grams that appear in 2..max_share submissions.
+
     Occurrences that overlap more widely shared code are dropped.
 
     Args:

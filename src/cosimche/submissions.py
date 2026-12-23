@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,6 +13,8 @@ from cosimche.preprocess import focus_source, strip_boilerplate
 
 @dataclass
 class Submission:
+    """One student's solution, with the shared boilerplate stripped."""
+
     student_id: str
     files: list[str]
     source: str  # stripped source used for comparison
@@ -45,11 +47,12 @@ def load_submissions(
 
 
 def load_submissions_from_dict(
-    paths: dict[str, list[str | Path]],
+    paths: Mapping[str, Sequence[str | Path]],
     ignore_classes: Collection[str] = frozenset(),
     focus_names: Collection[str] = frozenset(),
 ) -> tuple[list[Submission], list[str]]:
     """Read each student's files, strip the boilerplate and join them into one submission.
+
     Files that cannot be parsed are kept as raw text and noted in `parse_error`.
 
     Args:
@@ -64,7 +67,7 @@ def load_submissions_from_dict(
     empty: list[str] = []
 
     for student, files in paths.items():
-        if files == []:
+        if len(files) == 0:
             empty.append(student)
             continue
 

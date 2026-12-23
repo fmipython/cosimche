@@ -62,6 +62,8 @@ def compare_all(submissions: list[Submission], use_focus: bool, kgram: int = 15,
 
 @dataclass
 class PairScore:
+    """Similarity scores of one pair of submissions, `a` and `b`."""
+
     a: str
     b: str
     raw: float

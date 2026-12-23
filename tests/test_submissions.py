@@ -13,4 +13,5 @@ def test_load_submissions_from_dict(tmp_path: Path):
     [ana] = subs
     assert ana.files == [str(tmp_path / "a.py"), str(tmp_path / "b.py")]
     assert "def f(x)" in ana.source and "import" not in ana.source and "Stub" not in ana.source
+    assert ana.parse_error is not None
     assert "b.py" in ana.parse_error
